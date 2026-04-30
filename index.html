@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#136f63" />
+    <title>Timing Sheet</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Factory job tracking</p>
+        <h1>Timing Sheet</h1>
+      </div>
+      <div class="header-actions">
+        <button id="newEntryButton" type="button">New</button>
+        <button id="exportCsvButton" type="button">CSV</button>
+        <button id="exportJsonButton" type="button">JSON</button>
+        <button id="deleteAllEntriesButton" class="danger" type="button">Delete All Entries</button>
+      </div>
+    </header>
+
+    <main class="app-shell">
+      <section class="dashboard" aria-label="Totals dashboard">
+        <article>
+          <span>Total Jobs</span>
+          <strong id="totalJobs">0</strong>
+        </article>
+        <article>
+          <span>Total Time</span>
+          <strong id="totalTime">00:00:00</strong>
+        </article>
+        <article>
+          <span>Total Quantity</span>
+          <strong id="totalQuantity">0</strong>
+        </article>
+        <article>
+          <span>Running</span>
+          <strong id="runningCount">0</strong>
+        </article>
+      </section>
+
+      <section id="downloadPanel" class="download-panel hidden" aria-live="polite">
+        <strong>Download ready</strong>
+        <div id="downloadLinks" class="download-links"></div>
+      </section>
+
+      <section class="panel form-panel" aria-labelledby="formTitle">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Entry</p>
+            <h2 id="formTitle">New Job</h2>
+          </div>
+          <span id="saveStatus" class="save-status">Autosaved</span>
+        </div>
+
+        <form id="jobForm" autocomplete="off">
+
+          <section id="scheduleImportPanel" class="subpanel" aria-label="Schedule import">
+            <div class="section-head small">
+              <div>
+                <p class="eyebrow">Schedule</p>
+                <h3>Import + Prefill</h3>
+              </div>
+              <span id="scheduleStatus" class="pill">No schedule loaded</span>
+            </div>
+
+            <div class="grid three">
+              <label>
+                1. Upload Schedule CSV
+                <input id="scheduleCsvInput" type="file" accept=".csv,text/csv" />
+              </label>
+              <label>
+                Filter Machine
+                <select id="scheduleMachineFilter">
+                  <option value="">All Machines</option>
+                </select>
+              </label>
+              <label>
+                2. Select Job
+                <select id="scheduleJobSelect">
+                  <option value="">Import a schedule first</option>
+                </select>
+              </label>
+            </div>
+
+            <p class="helper-text">
+              <strong>CSV import tips:</strong> Save your Excel schedule as <b>CSV UTF-8</b>, then upload it here.
+              Machine filtering follows the Machine dropdown. Type a Job Number or select a job to prefill.
+            </p>
+          </section>
+
+          <input id="entryId" type="hidden" />
+          <div class="grid two">
+            <label>
+              Machine
+              <select id="machine" required></select>
+            </label>
+            <label>
+              Job Number
+              <input id="jobNumber" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" required />
+              <div id="jobNumberSuggestions" class="job-suggestions hidden"></div>
+            </label>
+          </div>
+
+          <div class="grid three">
+            <label>
+              Process
+              <select id="process" required></select>
+            </label>
+            <label>
+              Quantity
+              <input id="quantity" type="number" min="0" step="1" inputmode="numeric" value="0" />
+            </label>
+            
+          </div>
+
+          <section id="edgingPanel" class="subpanel hidden" aria-label="Edging multiplier">
+            <h3>Edging Sides</h3>
+            <div class="segmented" role="group" aria-label="Edging sides">
+              <button class="segment active" type="button" data-edge="1">1 sided</button>
+              <button class="segment" type="button" data-edge="2">2 sided</button>
+              <button class="segment" type="button" data-edge="3">3 sided</button>
+            </div>
+          </section>
+
+          <div class="grid two">
+            <label>
+              Task / Comment
+              <textarea id="taskComment" rows="3"></textarea>
+            </label>
+            
+          </div>
+
+          <div class="grid two">
+            <label>
+              Corner
+              <input id="corner" type="text" />
+            </label>
+            <label>
+              Tile Side
+              <input id="tileSide" type="text" />
+            </label>
+          </div>
+
+          <section id="normalTimerPanel" class="timer-panel">
+            <div class="timer-display" id="normalTimerDisplay">00:00:00</div>
+            <div class="button-row">
+              <button id="startNormalTimer" class="primary" type="button">Start Timer</button>
+            </div>
+          </section>
+
+          <section id="dropfacePanel" class="subpanel hidden" aria-label="Dropface Gluing workflow">
+            <div class="section-head small">
+              <div>
+                <p class="eyebrow">Dropface Gluing</p>
+                <h3>Gluing + Taping Timers</h3>
+              </div>
+              <span id="activeDropfacePart" class="pill">Paused</span>
+            </div>
+
+            <div class="dropface-grid">
+              <div class="timer-box" data-part-box="gluing">
+                <h4>Gluing</h4>
+                <div class="timer-display small" id="gluingTimerDisplay">00:00:00</div>
+
+                <button id="startGluingTimer" class="primary wide" type="button">Start Gluing</button>
+              </div>
+
+              <div class="timer-box" data-part-box="taping">
+                <h4>Taping</h4>
+                <div class="timer-display small" id="tapingTimerDisplay">00:00:00</div>
+
+                <button id="startTapingTimer" class="primary wide" type="button">Start Taping</button>
+              </div>
+            </div>
+          </section>
+
+          <div class="button-row sticky-actions">
+          </div>
+        </form>
+      </section>
+
+      <section class="panel" aria-labelledby="jobsTitle">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Saved jobs</p>
+            <h2 id="jobsTitle">Entries</h2>
+          </div>
+          <button id="toggleEntriesButton" class="collapse-toggle" type="button" aria-expanded="false">Show</button>
+        </div>
+        <div id="entriesContent" class="collapsible-content hidden">
+          <label class="search-label">
+            Search
+            <input id="searchInput" type="search" placeholder="Job, machine, operator, notes" />
+          </label>
+          <div id="entriesList" class="cards"></div>
+          <p id="emptyEntries" class="empty">No job entries saved yet.</p>
+        </div>
+      </section>
+
+      <section class="panel remakes-panel" aria-labelledby="remakesTitle">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Continue later</p>
+            <h2 id="remakesTitle">Remakes</h2>
+          </div>
+          <button id="toggleRemakesButton" class="collapse-toggle" type="button" aria-expanded="false">Show</button>
+        </div>
+        <div id="remakesContent" class="collapsible-content hidden">
+          <div id="remakesList" class="cards"></div>
+          <p id="emptyRemakes" class="empty">No remake jobs.</p>
+        </div>
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+  
+<button onclick="localStorage.clear(); location.reload();" 
+style="position:fixed;bottom:10px;right:10px;z-index:999;background:#ff4d4d;color:white;border:none;padding:10px 12px;border-radius:8px;">
+Reset App
+</button>
+
+</body>
+</html>

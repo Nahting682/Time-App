@@ -1,0 +1,35 @@
+LIVE SHARED VERSION SETUP
+
+This app can now:
+1. Load the schedule from a shared published CSV / Google Sheet CSV link.
+2. Auto-sync the schedule every 60 seconds.
+3. Optionally send completed entries to a shared Google Sheet using Google Apps Script.
+
+OPTION A - SHARED SCHEDULE ONLY
+1. Put your schedule in Google Sheets or Excel Online.
+2. Publish/export the sheet as CSV.
+3. Paste the CSV link into "Published CSV / Google Sheet CSV Link".
+4. Press "Save Links".
+5. Press "Load Shared Schedule".
+6. Turn Auto Sync On if you want it to refresh every 60 seconds.
+
+GOOGLE SHEETS CSV LINK FORMAT
+In Google Sheets:
+File > Share > Publish to web > choose the schedule sheet > CSV.
+Paste that published CSV link into the app.
+
+OPTION B - SEND COMPLETED ENTRIES TO A SHARED SHEET
+1. Create a Google Sheet.
+2. Create or keep a tab called Entries.
+3. Extensions > Apps Script.
+4. Paste google-apps-script-completed-entries.js.
+5. Deploy > New deployment > Web app.
+6. Execute as: Me.
+7. Access: Anyone with the link.
+8. Paste the Web App URL into "Completed Entries Web App URL".
+9. Press Save Links.
+
+IMPORTANT
+Excel Online direct live API requires Microsoft login/API setup.
+The easiest shared version is Google Sheets published CSV + Google Apps Script.
+This still works on iPads through Safari/Chrome.
